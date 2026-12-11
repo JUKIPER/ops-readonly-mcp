@@ -1,0 +1,30 @@
+# Read-only access for the MCP server. Bind it per namespace (RoleBinding)
+# so the cluster role cannot reach namespaces outside ALLOWED_NAMESPACES.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ops-readonly-mcp
+  namespace: ops-tools
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: ops-readonly-mcp
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "pods/log", "events"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: ops-readonly-mcp
+  namespace: payments # repeat for every allowed namespace
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: ops-readonly-mcp
+subjects:
+  - kind: ServiceAccount
+    name: ops-readonly-mcp
+    namespace: ops-tools
